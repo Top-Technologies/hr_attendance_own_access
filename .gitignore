@@ -1,0 +1,22 @@
+cat << 'EOF' > .gitignore
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+venv/
+.venv/
+env/
+*.log
+*.pot
+*.mo
+filestore/
+sessions/
+.odoo_rc
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+EOF

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Grant access to the Attendance root application menu for Own Attendance users -->
+    <record id="hr_attendance.menu_hr_attendance_root" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('hr_attendance_own_access.group_hr_attendance_own'))]"/>
+    </record>
+
+    <!-- Grant access to the My Attendances menu item for Own Attendance users -->
+    <record id="hr_attendance.menu_hr_attendance_my_attendances" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('hr_attendance_own_access.group_hr_attendance_own'))]"/>
+    </record>
+
+    <!-- Strictly lock down Management, Kiosk Mode, Reporting, and Configuration menus so Own Attendance users CANNOT see them -->
+    <record id="hr_attendance.menu_hr_attendance_overview" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('hr_attendance.group_hr_attendance_officer')])]"/>
+    </record>
+
+    <record id="hr_attendance.menu_hr_attendance_view_attendances_management" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('hr_attendance.group_hr_attendance_officer')])]"/>
+    </record>
+
+    <record id="hr_attendance.menu_action_open_form" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('hr_attendance.group_hr_attendance_user')])]"/>
+    </record>
+
+    <record id="hr_attendance.menu_hr_attendance_reporting" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('hr_attendance.group_hr_attendance_officer')])]"/>
+    </record>
+
+    <record id="hr_attendance.menu_hr_attendance_configuration" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('hr_attendance.group_hr_attendance_manager')])]"/>
+    </record>
+</odoo>

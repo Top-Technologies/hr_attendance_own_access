@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Define the "Own Attendance" Security Group -->
+    <record id="group_hr_attendance_own" model="res.groups">
+        <field name="name">Own Attendance</field>
+        <field name="sequence">5</field>
+        <field name="privilege_id" ref="hr_attendance.res_groups_privilege_attendances"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">The user will only have access to view their own attendances and check in/out, without permissions to edit records or access management, kiosk, reporting, or configuration menus.</field>
+    </record>
+
+    <!-- Configure existing groups to establish clean hierarchy: No -> Own Attendance -> User -> Administrator -->
+    <record id="hr_attendance.group_hr_attendance_own_reader" model="res.groups">
+        <field name="privilege_id" eval="False"/>
+        <field name="implied_ids" eval="[(4, ref('group_hr_attendance_own'))]"/>
+    </record>
+
+    <record id="hr_attendance.group_hr_attendance_officer" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_hr_attendance_own'))]"/>
+    </record>
+
+    <record id="hr_attendance.group_hr_attendance_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="sequence">15</field>
+        <field name="privilege_id" ref="hr_attendance.res_groups_privilege_attendances"/>
+        <field name="implied_ids" eval="[(4, ref('group_hr_attendance_own'))]"/>
+    </record>
+
+    <record id="hr_attendance.group_hr_attendance_manager" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="hr_attendance.res_groups_privilege_attendances"/>
+    </record>
+
+    <!-- Record Rules -->
+    <data noupdate="1">
+        <!-- Strictly restrict own attendance user to their own attendance records -->
+        <record id="hr_attendance_rule_attendance_own" model="ir.rule">
+            <field name="name">Attendance: Own Attendance only</field>
+            <field name="model_id" ref="hr_attendance.model_hr_attendance"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_hr_attendance_own'))]"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="perm_read" eval="True"/>
+        </record>
+
+        <!-- Strictly restrict own overtime lines -->
+        <record id="hr_attendance_overtime_line_rule_own" model="ir.rule">
+            <field name="name">Overtime Line: Own Overtime Lines only</field>
+            <field name="model_id" ref="hr_attendance.model_hr_attendance_overtime_line"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_hr_attendance_own'))]"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="perm_read" eval="True"/>
+        </record>
+    </data>
+</odoo>

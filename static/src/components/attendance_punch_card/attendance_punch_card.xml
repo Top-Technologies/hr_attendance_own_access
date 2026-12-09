@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="hr_attendance_own_access.AttendancePunchCard">
+        <div class="o_attendance_punch_card_container">
+            <t t-if="state.has_employee">
+                <div class="o_punch_card_body">
+                    <!-- Left: Employee Info & Status -->
+                    <div class="o_punch_employee_info">
+                        <img class="o_punch_avatar" t-att-src="state.avatarUrl" alt="Avatar"/>
+                        <div class="o_punch_details">
+                            <h3 class="o_punch_greeting">Hello, <t t-esc="state.employee_name"/></h3>
+                            <div t-attf-class="o_punch_status_badge {{ state.checkedIn ? 'checked_in' : 'checked_out' }}">
+                                <span class="o_pulse_dot"></span>
+                                <t t-if="state.checkedIn">
+                                    <span>Checked In <t t-if="state.lastCheckInTime">since <t t-esc="state.lastCheckInTime"/></t></span>
+                                </t>
+                                <t t-else="">
+                                    <span>Currently Checked Out</span>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Center: Today's Statistics -->
+                    <div class="o_punch_stats">
+                        <div class="o_stat_box">
+                            <span class="o_stat_label">Worked Today</span>
+                            <span class="o_stat_value"><t t-esc="state.hoursTodayFormatted"/></span>
+                        </div>
+                        <div class="o_stat_box d-none d-md-flex">
+                            <span class="o_stat_label">Last Check In</span>
+                            <span class="o_stat_value"><t t-esc="state.lastCheckInTime || '--:--'"/></span>
+                        </div>
+                    </div>
+
+                    <!-- Right: Punch Action Button -->
+                    <div class="o_punch_action_area">
+                        <t t-if="state.checkedIn">
+                            <button class="btn-punch-action btn-punch-out"
+                                    t-att-disabled="state.isLoading"
+                                    t-on-click="onPunchClicked">
+                                <t t-if="state.isLoading">
+                                    <i class="fa fa-circle-o-notch fa-spin"></i>
+                                    <span>Updating...</span>
+                                </t>
+                                <t t-else="">
+                                    <i class="fa fa-sign-out"></i>
+                                    <span>Check Out</span>
+                                </t>
+                            </button>
+                        </t>
+                        <t t-else="">
+                            <button class="btn-punch-action btn-punch-in"
+                                    t-att-disabled="state.isLoading"
+                                    t-on-click="onPunchClicked">
+                                <t t-if="state.isLoading">
+                                    <i class="fa fa-circle-o-notch fa-spin"></i>
+                                    <span>Updating...</span>
+                                </t>
+                                <t t-else="">
+                                    <i class="fa fa-sign-in"></i>
+                                    <span>Check In</span>
+                                </t>
+                            </button>
+                        </t>
+                    </div>
+                </div>
+            </t>
+            <t t-else="">
+                <div class="alert alert-warning mb-0" role="alert">
+                    <i class="fa fa-exclamation-triangle me-2"></i>
+                    <t t-esc="state.errorMessage || 'No employee profile linked to your user account.'"/>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

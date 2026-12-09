@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dedicated Read-Only List View for Own Attendances with Punch Card Header -->
+    <record id="view_my_attendance_tree" model="ir.ui.view">
+        <field name="name">hr.attendance.my.list</field>
+        <field name="model">hr.attendance</field>
+        <field name="arch" type="xml">
+            <list js_class="my_attendance_list_view"
+                  string="My Attendances"
+                  create="false"
+                  edit="false"
+                  delete="false"
+                  duplicate="false"
+                  decoration-success="color == 10"
+                  decoration-danger="color == 1">
+                <field name="employee_id" widget="many2one_avatar_employee" readonly="1"/>
+                <field name="check_in" readonly="1"/>
+                <field name="in_location" string="Check-In Location" readonly="1"/>
+                <field name="check_out" readonly="1"/>
+                <field name="out_location" string="Check-Out Location" readonly="1"/>
+                <field name="worked_hours" string="Worked Hours" widget="float_time" readonly="1"/>
+                <field name="overtime_hours" string="Worked Extra Hours" optional="show" widget="float_time" readonly="1"/>
+                <field name="color" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Dedicated Read-Only Form View for Own Attendances -->
+    <record id="view_my_attendance_form" model="ir.ui.view">
+        <field name="name">hr.attendance.my.form</field>
+        <field name="model">hr.attendance</field>
+        <field name="arch" type="xml">
+            <form string="My Attendance" create="false" edit="false" delete="false" duplicate="false">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="employee_id" widget="many2one_avatar_employee" readonly="1" options="{'no_open': True}"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Punch Times">
+                            <field name="check_in" readonly="1"/>
+                            <field name="check_out" readonly="1"/>
+                        </group>
+                        <group string="Work Duration">
+                            <field name="worked_hours" widget="float_time" readonly="1"/>
+                            <field name="overtime_hours" widget="float_time" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Update standard hr_attendance_action_my_attendances action -->
+    <record id="hr_attendance.hr_attendance_action_my_attendances" model="ir.actions.act_window">
+        <field name="name">My Attendances</field>
+        <field name="res_model">hr.attendance</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        <field name="context">{'create': False, 'edit': False, 'delete': False}</field>
+        <field name="view_id" ref="view_my_attendance_tree"/>
+    </record>
+
+    <record id="action_my_attendances_tree_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_my_attendance_tree"/>
+        <field name="act_window_id" ref="hr_attendance.hr_attendance_action_my_attendances"/>
+    </record>
+
+    <record id="action_my_attendances_form_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_my_attendance_form"/>
+        <field name="act_window_id" ref="hr_attendance.hr_attendance_action_my_attendances"/>
+    </record>
+</odoo>
