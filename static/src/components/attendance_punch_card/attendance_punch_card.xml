@@ -9,13 +9,35 @@
                         <img class="o_punch_avatar" t-att-src="state.avatarUrl" alt="Avatar"/>
                         <div class="o_punch_details">
                             <h3 class="o_punch_greeting">Hello, <t t-esc="state.employee_name"/></h3>
-                            <div t-attf-class="o_punch_status_badge {{ state.checkedIn ? 'checked_in' : 'checked_out' }}">
-                                <span class="o_pulse_dot"></span>
-                                <t t-if="state.checkedIn">
-                                    <span>Checked In <t t-if="state.lastCheckInTime">since <t t-esc="state.lastCheckInTime"/></t></span>
+                            <div class="o_punch_badges_row">
+                                <div t-attf-class="o_punch_status_badge {{ state.checkedIn ? 'checked_in' : 'checked_out' }}">
+                                    <span class="o_pulse_dot"></span>
+                                    <t t-if="state.checkedIn">
+                                        <span>Checked In <t t-if="state.lastCheckInTime">since <t t-esc="state.lastCheckInTime"/></t></span>
+                                    </t>
+                                    <t t-else="">
+                                        <span>Currently Checked Out</span>
+                                    </t>
+                                </div>
+
+                                <!-- Network Status Badge -->
+                                <t t-if="state.isOnOfficeNetwork">
+                                    <div class="o_network_badge network_office">
+                                        <i class="fa fa-wifi"></i>
+                                        <span><t t-esc="state.matchedLocation"/></span>
+                                    </div>
+                                </t>
+                                <t t-elif="state.allowOutsideOffice">
+                                    <div class="o_network_badge network_remote">
+                                        <i class="fa fa-globe"></i>
+                                        <span>Outside-Office Access Enabled</span>
+                                    </div>
                                 </t>
                                 <t t-else="">
-                                    <span>Currently Checked Out</span>
+                                    <div class="o_network_badge network_blocked">
+                                        <i class="fa fa-lock"></i>
+                                        <span>Outside Office Network<t t-if="state.clientIp"> (<t t-esc="state.clientIp"/>)</t></span>
+                                    </div>
                                 </t>
                             </div>
                         </div>
@@ -37,11 +59,16 @@
                     <div class="o_punch_action_area">
                         <t t-if="state.checkedIn">
                             <button class="btn-punch-action btn-punch-out"
-                                    t-att-disabled="state.isLoading"
+                                    t-att-disabled="state.isLoading || !state.isNetworkAllowed"
+                                    t-att-title="!state.isNetworkAllowed ? 'Connect to the office network to check out' : ''"
                                     t-on-click="onPunchClicked">
                                 <t t-if="state.isLoading">
                                     <i class="fa fa-circle-o-notch fa-spin"></i>
                                     <span>Updating...</span>
+                                </t>
+                                <t t-elif="!state.isNetworkAllowed">
+                                    <i class="fa fa-lock"></i>
+                                    <span>Check Out Locked</span>
                                 </t>
                                 <t t-else="">
                                     <i class="fa fa-sign-out"></i>
@@ -51,16 +78,30 @@
                         </t>
                         <t t-else="">
                             <button class="btn-punch-action btn-punch-in"
-                                    t-att-disabled="state.isLoading"
+                                    t-att-disabled="state.isLoading || !state.isNetworkAllowed"
+                                    t-att-title="!state.isNetworkAllowed ? 'Connect to the office network to check in' : ''"
                                     t-on-click="onPunchClicked">
                                 <t t-if="state.isLoading">
                                     <i class="fa fa-circle-o-notch fa-spin"></i>
                                     <span>Updating...</span>
                                 </t>
+                                <t t-elif="!state.isNetworkAllowed">
+                                    <i class="fa fa-lock"></i>
+                                    <span>Check In Locked</span>
+                                </t>
                                 <t t-else="">
                                     <i class="fa fa-sign-in"></i>
                                     <span>Check In</span>
                                 </t>
+                            </button>
+                        </t>
+
+                        <t t-if="!state.isNetworkAllowed">
+                            <button class="btn-recheck-network"
+                                    t-att-disabled="state.isCheckingNetwork"
+                                    t-on-click="onRecheckNetwork">
+                                <i t-attf-class="fa fa-refresh {{ state.isCheckingNetwork ? 'fa-spin' : '' }}"></i>
+                                <span>Re-check Network</span>
                             </button>
                         </t>
                     </div>

@@ -1,3 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_hr_attendance_own,hr.attendance.own,hr_attendance.model_hr_attendance,group_hr_attendance_own,1,0,0,0
 access_hr_attendance_overtime_line_own,hr.attendance.overtime.line.own,hr_attendance.model_hr_attendance_overtime_line,group_hr_attendance_own,1,0,0,0
+access_hr_attendance_allowed_network_manager,hr.attendance.allowed.network.manager,model_hr_attendance_allowed_network,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_hr_attendance_allowed_network_user,hr.attendance.allowed.network.user,model_hr_attendance_allowed_network,group_hr_attendance_own,1,0,0,0

@@ -26,13 +26,40 @@ export class AttendancePunchCard extends Component {
             lastCheckInTime: "",
             avatarUrl: "/web/static/img/placeholder.png",
             isLoading: false,
+            isCheckingNetwork: false,
             errorMessage: "",
             deviceTrackingEnabled: false,
+            isNetworkAllowed: false,
+            isOnOfficeNetwork: false,
+            allowOutsideOffice: false,
+            clientIp: "",
+            matchedLocation: "",
         });
 
         onWillStart(async () => {
             await this.loadCardData();
         });
+    }
+
+    _applyCardData(data) {
+        this.state.has_employee = true;
+        this.state.employee_name = data.employee_name;
+        this.state.checkedIn = data.attendance_state === "checked_in";
+        this.state.hoursTodayFormatted = this.floatTimeFormatter(data.hours_today || 0);
+        this.state.avatarUrl = `/web/image/hr.employee.public/${data.employee_id}/avatar_128`;
+        this.state.deviceTrackingEnabled = Boolean(data.device_tracking_enabled);
+        this.state.isNetworkAllowed = Boolean(data.is_network_allowed);
+        this.state.isOnOfficeNetwork = Boolean(data.is_on_office_network);
+        this.state.allowOutsideOffice = Boolean(data.allow_outside_office);
+        this.state.clientIp = data.client_ip || "";
+        this.state.matchedLocation = data.matched_location || "";
+
+        if (data.last_check_in) {
+            const dt = deserializeDateTime(data.last_check_in);
+            this.state.lastCheckInTime = dt.toLocaleString(DateTime.TIME_SIMPLE);
+        } else {
+            this.state.lastCheckInTime = "";
+        }
     }
 
     async loadCardData() {
@@ -43,20 +70,7 @@ export class AttendancePunchCard extends Component {
                 this.state.errorMessage = data.message;
                 return;
             }
-
-            this.state.has_employee = true;
-            this.state.employee_name = data.employee_name;
-            this.state.checkedIn = data.attendance_state === "checked_in";
-            this.state.hoursTodayFormatted = this.floatTimeFormatter(data.hours_today || 0);
-            this.state.avatarUrl = `/web/image/hr.employee.public/${data.employee_id}/avatar_128`;
-            this.state.deviceTrackingEnabled = Boolean(data.device_tracking_enabled);
-
-            if (data.last_check_in) {
-                const dt = deserializeDateTime(data.last_check_in);
-                this.state.lastCheckInTime = dt.toLocaleString(DateTime.TIME_SIMPLE);
-            } else {
-                this.state.lastCheckInTime = "";
-            }
+            this._applyCardData(data);
         } catch (error) {
             console.error("Error loading attendance punch card data:", error);
             this.state.has_employee = false;
@@ -64,8 +78,31 @@ export class AttendancePunchCard extends Component {
         }
     }
 
+    async onRecheckNetwork() {
+        if (this.state.isCheckingNetwork) {
+            return;
+        }
+        this.state.isCheckingNetwork = true;
+        try {
+            await this.loadCardData();
+            if (this.state.isNetworkAllowed) {
+                this.notification.add(_t("Office network verified. You can now check in/out."), {
+                    type: "success",
+                    sticky: false,
+                });
+            } else {
+                this.notification.add(_t("Still outside the allowed office network."), {
+                    type: "warning",
+                    sticky: false,
+                });
+            }
+        } finally {
+            this.state.isCheckingNetwork = false;
+        }
+    }
+
     async onPunchClicked() {
-        if (this.state.isLoading) {
+        if (this.state.isLoading || !this.state.isNetworkAllowed) {
             return;
         }
 
@@ -80,13 +117,7 @@ export class AttendancePunchCard extends Component {
                     { latitude, longitude }
                 );
 
-                this.state.checkedIn = updatedData.attendance_state === "checked_in";
-                this.state.hoursTodayFormatted = this.floatTimeFormatter(updatedData.hours_today || 0);
-
-                if (updatedData.last_check_in) {
-                    const dt = deserializeDateTime(updatedData.last_check_in);
-                    this.state.lastCheckInTime = dt.toLocaleString(DateTime.TIME_SIMPLE);
-                }
+                this._applyCardData(updatedData);
 
                 const actionMsg = this.state.checkedIn
                     ? _t("Successfully checked in!")
@@ -107,12 +138,14 @@ export class AttendancePunchCard extends Component {
                     type: "danger",
                     sticky: false,
                 });
+                await this.loadCardData();
             } finally {
                 this.state.isLoading = false;
             }
         };
 
-        if (this.state.deviceTrackingEnabled && navigator.geolocation) {
+        // Only request browser GPS when outside office network with remote access enabled
+        if (!this.state.isOnOfficeNetwork && this.state.deviceTrackingEnabled && navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 async ({ coords: { latitude, longitude } }) => {
                     await performPunch(latitude, longitude);

@@ -1,19 +1,17 @@
 # -*- coding: utf-8 -*-
 {
-    'name': 'HR Attendance: Own Attendance Access',
-    'version': '19.0.1.0.0',
+    'name': 'HR Attendance: Own Attendance Access & Network Restriction',
+    'version': '19.0.2.0.0',
     'category': 'Human Resources/Attendance',
-    'summary': 'Dedicated Own Attendance security group with check-in/out capability, strictly restricting Management, Kiosk Mode, Reporting, and Configuration menus and preventing manual edits.',
+    'summary': 'Dedicated Own Attendance security group with office IP/network restriction, manual IP configuration, and outside-office attendance toggle.',
     'description': """
-HR Attendance: Own Attendance Access
-====================================
-Introduces a dedicated "Own Attendance" privilege level for the Attendances app:
-- Access Levels: No -> Own Attendance -> User -> Administrator
-- Users with "Own Attendance":
-  - Can only view their own attendance records.
-  - Can Check In and Check Out directly when accessing the Attendance module (via interactive card) and via top-bar systray.
-  - Strict read-only access on attendance records (cannot edit, create manually, or delete).
-  - Restricted from seeing Management, Kiosk Mode, Reporting, and Configuration menus.
+HR Attendance: Own Attendance Access & Network Restriction
+==========================================================
+- Dedicated "Own Attendance" privilege level (No -> Own Attendance -> User -> Administrator).
+- Manual IP / CIDR configuration under Attendances -> Configuration -> Allowed Office Networks.
+- Global ON/OFF toggle in Attendances -> Configuration -> Settings to allow or block outside-office attendance.
+- Per-employee override option ("Allow Outside-Office Attendance") on employee form.
+- Enforced on both the interactive Attendance Punch Card (button disabled outside network) and the backend (blocks systray/RPC bypasses).
 """,
     'author': 'Top Tech',
     'license': 'LGPL-3',
@@ -25,6 +23,9 @@ Introduces a dedicated "Own Attendance" privilege level for the Attendances app:
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',
+        'views/hr_attendance_network_views.xml',
+        'views/res_config_settings_views.xml',
+        'views/hr_employee_views.xml',
         'views/hr_attendance_views.xml',
         'views/hr_attendance_menu_views.xml',
     ],

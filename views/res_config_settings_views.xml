@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_attendance_network" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.hr.attendance.network</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_attendance.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='hr_attendance']" position="inside">
+                <block title="Network &amp; Outside-Office Restriction" name="attendance_network_restriction_block">
+                    <setting id="attendance_allow_outside_office_setting"
+                             title="Allow Outside-Office Attendance"
+                             help="Toggle ON to allow employees to check in/out from outside the office network. Toggle OFF to strictly lock check-in/out to your configured office IPs.">
+                        <field name="attendance_allow_outside_office" widget="boolean_toggle"/>
+                    </setting>
+                    <setting id="attendance_allowed_networks_setting"
+                             title="Allowed Office IP Addresses"
+                             help="Manually configure office public IPs or local subnets (CIDR) permitted for attendance.">
+                        <div class="content-group">
+                            <div class="mb-2 text-muted">
+                                <span>Your current detected IP: </span>
+                                <field name="attendance_current_client_ip" readonly="1" class="fw-bold d-inline"/>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button name="action_open_allowed_attendance_networks"
+                                        type="object"
+                                        string="Configure Allowed IPs"
+                                        icon="oi-arrow-right"
+                                        class="btn-link ps-0"/>
+                                <button name="action_add_my_current_ip"
+                                        type="object"
+                                        string="Add My Current IP"
+                                        icon="fa-plus-circle"
+                                        class="btn btn-secondary btn-sm"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

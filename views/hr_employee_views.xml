@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_inherit_attendance_network" model="ir.ui.view">
+        <field name="name">hr.employee.form.inherit.attendance.network</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="allow_outside_office_attendance"
+                       widget="boolean_toggle"
+                       groups="hr_attendance.group_hr_attendance_manager"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
