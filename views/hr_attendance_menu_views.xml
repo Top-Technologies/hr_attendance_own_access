@@ -8,6 +8,7 @@
     <!-- Grant access to the My Attendances menu item for Own Attendance users -->
     <record id="hr_attendance.menu_hr_attendance_my_attendances" model="ir.ui.menu">
         <field name="group_ids" eval="[(4, ref('hr_attendance_own_access.group_hr_attendance_own'))]"/>
+        <field name="action" ref="hr_attendance_own_access.action_my_attendances"/>
     </record>
 
     <!-- Strictly lock down Management, Kiosk Mode, Reporting, and Configuration menus so Own Attendance users CANNOT see them -->
